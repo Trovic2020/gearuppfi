@@ -32,6 +32,8 @@ gearuppfi/
 │   │   ├── database.js         # conexão com o MySQL
 │   │   ├── upload.js           # upload de documentos (PDF/JPG/PNG)
 │   │   └── uploadFoto.js       # upload de foto do veículo (JPG/PNG/WEBP)
+│   ├── database/
+│   │   └── schema.sql          # script de criação do banco e das tabelas
 │   ├── controllers/            # lógica de cada módulo (um arquivo por entidade)
 │   ├── routes/                 # definição das rotas de cada módulo
 │   ├── middlewares/
@@ -65,13 +67,15 @@ gearuppfi/
 
 ### 1. Banco de dados
 
-Crie o banco e rode o script de criação das tabelas (10 tabelas: `usuarios`, `veiculos`, `manutencoes`, `abastecimentos`, `pneus`, `seguros`, `documentos`, `oficinas`, `gastos`, `alertas`).
+O script `backend/database/schema.sql` cria o banco `gearup` e as 10 tabelas (`usuarios`, `veiculos`, `manutencoes`, `abastecimentos`, `pneus`, `seguros`, `documentos`, `oficinas`, `gastos`, `alertas`). Ele não traz dados e pode ser rodado mais de uma vez sem apagar nada.
 
-```sql
-CREATE DATABASE IF NOT EXISTS gearup
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+Pelo terminal, a partir da pasta do projeto:
+
+```bash
+mysql -u root -p < backend/database/schema.sql
 ```
+
+Ou pelo MySQL Workbench: **File > Open SQL Script**, abra o `schema.sql` e execute (ícone do raio).
 
 ### 2. Backend
 
@@ -148,16 +152,6 @@ Authorization: Bearer <token>
 | Saúde do veículo | `/api/veiculos/:veiculoId/saude` |
 | Relatórios | `/api/veiculos/:veiculoId/relatorios/completo` |
 | Foto do veículo | `POST /api/veiculos/:id/foto` |
-
----
-
-## Próximos passos possíveis
-
-- [ ] Deploy do backend, banco e frontend (ex: Railway/Render + hospedagem estática)
-- [ ] Recuperação de senha por e-mail (Nodemailer)
-- [ ] Exportação de dados em CSV/Excel
-- [ ] Notificações por e-mail quando novos alertas forem gerados
-- [ ] Tema claro/escuro
 
 ---
 
