@@ -1,3 +1,6 @@
+// Tela de oficinas (oficinas.html): oficinas do usuário (valem para todos os veículos dele).
+// Mesmo sem depender do veículo, mostra o menu lateral do veículo selecionado.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('oficinas.html');
 
@@ -7,6 +10,7 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Modal do formulário: o mesmo formulário serve para cadastrar e para editar
 const modal = document.getElementById('modal');
 const formItem = document.getElementById('formItem');
 const tituloModal = document.getElementById('tituloModal');
@@ -23,6 +27,7 @@ async function carregarLista() {
       return;
     }
 
+    // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     corpo.innerHTML = oficinas.map(o => `
       <tr>
         <td>${o.nome}</td>
@@ -38,6 +43,7 @@ async function carregarLista() {
       </tr>
     `).join('');
 
+    // Guarda a lista na memória para o editarItem preencher o formulário sem nova chamada à API
     window._oficinasCache = oficinas;
 
   } catch (erro) {
@@ -125,6 +131,7 @@ formItem.addEventListener('submit', async (evento) => {
   };
 
   try {
+    // O campo oculto itemId só tem valor quando o modal foi aberto pelo botão Editar
     const id = document.getElementById('itemId').value;
 
     if (id) {
@@ -143,4 +150,5 @@ formItem.addEventListener('submit', async (evento) => {
   }
 });
 
+// Carrega os dados ao abrir a página
 carregarLista();

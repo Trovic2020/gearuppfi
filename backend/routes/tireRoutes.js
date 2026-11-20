@@ -1,3 +1,5 @@
+// Rotas de pneus de um veículo, montadas em /api/veiculos/:veiculoId/pneus (ver vehicleRoutes.js).
+// mergeParams: true deixa este router ler o :veiculoId definido no router pai. A lógica fica em controllers/tireController.js.
 const express = require('express');
 const router = express.Router({ mergeParams: true });
 const tireController = require('../controllers/tireController');

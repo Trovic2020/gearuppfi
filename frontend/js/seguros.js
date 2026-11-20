@@ -1,3 +1,5 @@
+// Tela de seguros (seguros.html): tabela com o status de vencimento, mais cadastro, edição e exclusão.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('seguros.html');
 
@@ -7,8 +9,10 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Veículo escolhido na tela de veículos (o id dele entra em todas as chamadas à API)
 const veiculo = veiculoSelecionado();
 
+// Modal do formulário: o mesmo formulário serve para cadastrar e para editar
 const modal = document.getElementById('modal');
 const formItem = document.getElementById('formItem');
 const tituloModal = document.getElementById('tituloModal');
@@ -32,6 +36,7 @@ async function carregarLista() {
       return;
     }
 
+    // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     corpo.innerHTML = seguros.map(s => `
       <tr>
         <td>${s.seguradora}</td>
@@ -49,6 +54,7 @@ async function carregarLista() {
       </tr>
     `).join('');
 
+    // Guarda a lista na memória para o editarItem preencher o formulário sem nova chamada à API
     window._segurosCache = seguros;
 
   } catch (erro) {
@@ -122,6 +128,7 @@ formItem.addEventListener('submit', async (evento) => {
   };
 
   try {
+    // O campo oculto itemId só tem valor quando o modal foi aberto pelo botão Editar
     const id = document.getElementById('itemId').value;
 
     if (id) {
@@ -140,4 +147,5 @@ formItem.addEventListener('submit', async (evento) => {
   }
 });
 
+// Carrega os dados ao abrir a página
 carregarLista();

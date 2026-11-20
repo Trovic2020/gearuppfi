@@ -1,3 +1,5 @@
+// Rotas de saúde de um veículo, montadas em /api/veiculos/:veiculoId/saude (ver vehicleRoutes.js).
+// mergeParams: true deixa este router ler o :veiculoId definido no router pai. A lógica fica em controllers/healthController.js.
 const express = require('express');
 const router = express.Router({ mergeParams: true });
 const healthController = require('../controllers/healthController');

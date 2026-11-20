@@ -1,6 +1,9 @@
+// Controller de MANUTENÇÕES do veículo (rotas em /api/veiculos/:veiculoId/manutencoes).
+// Manutenção com valor gera uma linha em gastos (categoria 'Manutenção', origem_tipo = 'manutencao');
+// editar ou excluir a manutenção atualiza ou remove esse gasto junto.
 const pool = require('../config/database');
 
-// Função auxiliar: confirma que o veículo pertence ao usuário logado
+// Função auxiliar: confirma que o veículo pertence ao usuário logado (true/false)
 async function veiculoPertenceAoUsuario(veiculoId, usuarioId) {
   const [veiculos] = await pool.query(
     'SELECT id FROM veiculos WHERE id = ? AND usuario_id = ?',
@@ -20,6 +23,7 @@ async function listar(req, res) {
       return res.status(404).json({ erro: 'Veículo não encontrado.' });
     }
 
+    // LEFT JOIN: manutenção sem oficina (oficina_id nulo) também aparece, com oficina_nome = null
     const [manutencoes] = await pool.query(
       `SELECT m.*, o.nome AS oficina_nome 
        FROM manutencoes m
@@ -52,7 +56,7 @@ async function cadastrar(req, res) {
       return res.status(400).json({ erro: 'Tipo de serviço, data e quilometragem são obrigatórios.' });
     }
 
-    // Se veio oficina_id, confirma que ela é do usuário
+    // Se veio oficina_id, confirma que ela é do usuário (impede usar a oficina de outra conta)
     if (oficina_id) {
       const [oficinas] = await pool.query(
         'SELECT id FROM oficinas WHERE id = ? AND usuario_id = ?',
@@ -118,6 +122,17 @@ async function editar(req, res) {
       return res.status(400).json({ erro: 'Tipo de serviço, data e quilometragem são obrigatórios.' });
     }
 
+    // Se veio oficina_id, confirma que ela é do usuário (mesma checagem do cadastro)
+    if (oficina_id) {
+      const [oficinas] = await pool.query(
+        'SELECT id FROM oficinas WHERE id = ? AND usuario_id = ?',
+        [oficina_id, req.usuarioId]
+      );
+      if (oficinas.length === 0) {
+        return res.status(400).json({ erro: 'Oficina inválida.' });
+      }
+    }
+
     await pool.query(
       `UPDATE manutencoes SET tipo_servico = ?, data_servico = ?, quilometragem = ?, 
        oficina_id = ?, valor = ?, observacoes = ? WHERE id = ? AND veiculo_id = ?`,
@@ -131,6 +146,7 @@ async function editar(req, res) {
          WHERE origem_tipo = 'manutencao' AND origem_id = ?`,
         [tipo_servico, valor, data_servico, id]
       );
+      // Nenhuma linha atualizada = a manutenção ainda não tinha gasto (antes estava sem valor), então cria
       if (atualizado.affectedRows === 0) {
         await pool.query(
           `INSERT INTO gastos (veiculo_id, categoria, descricao, valor, data_gasto, origem_tipo, origem_id)

@@ -1,3 +1,5 @@
+// Tela financeira (financeiro.html): gráficos e lista de todos os gastos, mais o lançamento de gastos manuais.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('financeiro.html');
 
@@ -7,11 +9,14 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Veículo escolhido na tela de veículos (o id dele entra em todas as chamadas à API)
 const veiculo = veiculoSelecionado();
 
+// Modal do formulário de gasto manual (gastos não têm edição)
 const modal = document.getElementById('modal');
 const formItem = document.getElementById('formItem');
 
+// Cor de cada categoria nos gráficos (as mesmas de dashboard.js; mude nos dois arquivos juntos)
 const CORES_CATEGORIA = {
   'Combustível': '#2563EB',
   'Manutenção': '#7C3AED',
@@ -21,6 +26,7 @@ const CORES_CATEGORIA = {
   'Outros': '#94A3B8'
 };
 
+// Texto exibido na coluna "Origem" para cada valor de origem_tipo vindo da API
 const ORIGEM_LABEL = {
   'manual': 'Lançamento manual',
   'manutencao': 'Manutenção',
@@ -54,6 +60,7 @@ function renderizarGraficoPizza(categorias) {
   }
 
   const total = categorias.reduce((soma, c) => soma + parseFloat(c.total), 0);
+  // Cada fatia vai de "inicio%" até "acumulado%" no conic-gradient (mesma lógica de dashboard.js)
   let acumulado = 0;
   const fatias = categorias.map(c => {
     const percentual = (parseFloat(c.total) / total) * 100;
@@ -88,6 +95,7 @@ function renderizarGraficoBarras(mensal) {
     return;
   }
 
+  // A barra do maior mês ocupa 100% da altura; as outras são proporcionais a ela
   const maiorValor = Math.max(...mensal.map(m => parseFloat(m.total)));
   const nomesMeses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
@@ -110,10 +118,11 @@ function renderizarGraficoBarras(mensal) {
 
 // ===== CARREGAR LISTA DE GASTOS =====
 // Busca os gastos (com o filtro de categoria escolhido) e monta a tabela.
-// Só os lançamentos manuais ganham botão de excluir.
+// Só os lançamentos manuais ganham botão de excluir (os automáticos se excluem na tela de origem).
 async function carregarLista() {
   try {
     const categoriaFiltro = document.getElementById('filtroCategoria').value;
+    // encodeURIComponent é necessário por causa dos acentos (ex: "Manutenção")
     const query = categoriaFiltro ? `?categoria=${encodeURIComponent(categoriaFiltro)}` : '';
 
     const gastos = await GastosAPI.listar(veiculo.id, query);
@@ -124,6 +133,7 @@ async function carregarLista() {
       return;
     }
 
+    // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     corpo.innerHTML = gastos.map(g => `
       <tr>
         <td>${formatarData(g.data_gasto)}</td>
@@ -202,5 +212,6 @@ formItem.addEventListener('submit', async (evento) => {
   }
 });
 
+// Carrega os dados ao abrir a página
 carregarLista();
 carregarGraficos();

@@ -1,3 +1,6 @@
+// Configuração do multer para a FOTO do veículo (JPG, PNG ou WEBP, até 5 MB).
+// Usado em routes/vehicleRoutes.js como uploadFoto.single('foto'). Mesmo esquema do
+// config/upload.js, só que salvando em uploads/veiculos.
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');

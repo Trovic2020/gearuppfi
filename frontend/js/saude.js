@@ -1,3 +1,5 @@
+// Tela de saúde do veículo (saude.html): medidor de 0 a 100 e os pontos de cada critério.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('saude.html');
 
@@ -7,6 +9,7 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Veículo escolhido na tela de veículos (o id dele entra em todas as chamadas à API)
 const veiculo = veiculoSelecionado();
 
 // Cor do medidor conforme a pontuação: verde (90+), amarelo (60+) ou vermelho
@@ -31,6 +34,7 @@ async function carregarSaude() {
     const classe = classePorPontuacao(dados.pontuacao);
 
     // ===== CARD PRINCIPAL COM O MEDIDOR CIRCULAR =====
+    // O anel é um conic-gradient: a cor preenche "pontuacao%" do círculo e o resto fica com a cor de fundo
     document.getElementById('cardSaudePrincipal').innerHTML = `
       <div class="medidor-saude" style="background: conic-gradient(${cor} ${dados.pontuacao}%, var(--bg-painel-2) ${dados.pontuacao}%);">
         <div class="medidor-saude-interno">
@@ -45,6 +49,7 @@ async function carregarSaude() {
     `;
 
     // ===== CARDS DE CADA CRITÉRIO =====
+    // Barra verde quando o critério ganhou todos os pontos, vermelha quando não
     document.getElementById('gridCriterios').innerHTML = dados.criterios.map(c => `
       <div class="card-criterio">
         <div class="card-criterio-topo">
@@ -63,4 +68,5 @@ async function carregarSaude() {
   }
 }
 
+// Carrega os dados ao abrir a página
 carregarSaude();

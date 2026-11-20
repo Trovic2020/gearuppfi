@@ -1,21 +1,26 @@
+// Script compartilhado por login.html e cadastro.html. Cada bloco só roda se o formulário
+// dele existir na página (formLogin ou formCadastro).
+
 // ===== LOGIN =====
 const formLogin = document.getElementById('formLogin');
 if (formLogin) {
   // Envia e-mail e senha; se der certo, salva o token e o usuário e vai para a tela de veículos
   formLogin.addEventListener('submit', async (evento) => {
-    evento.preventDefault();
+    evento.preventDefault(); // impede o envio padrão do formulário (que recarregaria a página)
     esconderMensagem('mensagemLogin');
 
     const btn = document.getElementById('btnLogin');
     const email = document.getElementById('email').value.trim();
     const senha = document.getElementById('senha').value;
 
+    // Desabilita o botão enquanto espera a API, para evitar envio duplicado
     btn.disabled = true;
     btn.textContent = 'Entrando...';
 
     try {
       const resposta = await AuthAPI.login({ email, senha });
 
+      // Guarda a sessão: o token vai em todas as chamadas seguintes (api.js)
       localStorage.setItem('gearup_token', resposta.token);
       localStorage.setItem('gearup_usuario', JSON.stringify(resposta.usuario));
 
@@ -67,6 +72,7 @@ if (formCadastro) {
 }
 
 // ===== SE JÁ ESTIVER LOGADO, PULA DIRETO PRA TELA DE VEÍCULOS =====
+// Vale para as duas telas (login e cadastro)
 if (formLogin || formCadastro) {
   const token = localStorage.getItem('gearup_token');
   if (token) {

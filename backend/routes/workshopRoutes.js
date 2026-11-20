@@ -1,3 +1,5 @@
+// Rotas de oficinas, montadas em /api/oficinas (ver server.js).
+// As oficinas são do usuário (não de um veículo), por isso ficam fora de /api/veiculos.
 const express = require('express');
 const router = express.Router();
 const workshopController = require('../controllers/workshopController');

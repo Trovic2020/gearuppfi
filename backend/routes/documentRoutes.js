@@ -1,3 +1,5 @@
+// Rotas de documentos de um veículo, montadas em /api/veiculos/:veiculoId/documentos (ver vehicleRoutes.js).
+// mergeParams: true deixa este router ler o :veiculoId definido no router pai. A lógica fica em controllers/documentController.js.
 const express = require('express');
 const router = express.Router({ mergeParams: true });
 const documentController = require('../controllers/documentController');

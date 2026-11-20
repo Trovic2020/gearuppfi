@@ -1,3 +1,6 @@
+// Controller de PNEUS do veículo (rotas em /api/veiculos/:veiculoId/pneus).
+// O desgaste não fica salvo: é calculado na hora comparando a quilometragem atual do veículo
+// com a quilometragem em que o pneu foi instalado. A exclusão é soft delete (coluna ativo).
 const pool = require('../config/database');
 
 // Confere se o veículo pertence ao usuário logado. Retorna o veículo (com a quilometragem) ou null
@@ -11,6 +14,7 @@ async function veiculoPertenceAoUsuario(veiculoId, usuarioId) {
 
 // Calcula o status de vida útil de um pneu
 // Retorna km rodados, % usado, km restante e status: OK, Atenção (80%+) ou Trocar (100%+)
+// Os mesmos limites (80% e 100%) são usados nos alertas (alertController) e na saúde (healthController)
 function calcularStatusPneu(pneu, quilometragemAtualVeiculo) {
   const kmRodados = quilometragemAtualVeiculo - pneu.quilometragem_instalacao;
   const percentualUsado = (kmRodados / pneu.vida_util_km) * 100;
@@ -22,7 +26,7 @@ function calcularStatusPneu(pneu, quilometragemAtualVeiculo) {
   return {
     km_rodados: kmRodados,
     percentual_usado: parseFloat(percentualUsado.toFixed(1)),
-    km_restante: Math.max(pneu.vida_util_km - kmRodados, 0),
+    km_restante: Math.max(pneu.vida_util_km - kmRodados, 0), // nunca negativo, mesmo passando da vida útil
     status
   };
 }
@@ -137,6 +141,7 @@ async function excluir(req, res) {
       return res.status(404).json({ erro: 'Pneu não encontrado.' });
     }
 
+    // Soft delete: só marca como inativo
     await pool.query('UPDATE pneus SET ativo = FALSE WHERE id = ? AND veiculo_id = ?', [id, veiculoId]);
 
     // Pneu removido não deixa alerta pendente para trás

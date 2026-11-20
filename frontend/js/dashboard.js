@@ -1,3 +1,5 @@
+// Tela do dashboard (dashboard.html): indicadores, gráficos em CSS puro e download do relatório em PDF.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('dashboard.html');
 
@@ -7,9 +9,11 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Veículo escolhido na tela de veículos (o id dele entra em todas as chamadas à API)
 const veiculo = veiculoSelecionado();
 
 // Paleta de cores fixa para os gráficos (categoria de gastos)
+// As mesmas cores estão em financeiro.js; mude nos dois arquivos juntos
 const CORES_CATEGORIA = {
   'Combustível': '#2563EB',
   'Manutenção': '#7C3AED',
@@ -23,9 +27,11 @@ const CORES_CATEGORIA = {
 // Busca o resumo do veículo e preenche os indicadores, os gráficos e a lista de manutenções
 async function carregarDashboard() {
   try {
+    // Uma única chamada traz tudo: { veiculo, indicadores, graficos } (ver dashboardController)
     const dados = await DashboardAPI.resumo(veiculo.id);
 
     // ===== INDICADORES =====
+    // O card de alertas ganha a classe "alerta" (destaque) quando há alertas pendentes
     document.getElementById('grid-indicadores').innerHTML = `
       <div class="card-indicador">
         <span class="rotulo">Gasto no mês</span>
@@ -77,7 +83,8 @@ function renderizarGraficoPizza(categorias) {
 
   const total = categorias.reduce((soma, c) => soma + parseFloat(c.total), 0);
 
-  // Monta o conic-gradient dinamicamente
+  // Monta o conic-gradient dinamicamente: cada categoria vira uma fatia "cor inicio% fim%",
+  // e o fim de uma fatia é o início da próxima (ex: "#2563EB 0% 60%, #7C3AED 60% 100%")
   let acumulado = 0;
   const fatias = categorias.map(c => {
     const percentual = (parseFloat(c.total) / total) * 100;
@@ -112,6 +119,7 @@ function renderizarGraficoBarras(gastosMensais) {
     return;
   }
 
+  // Altura de cada barra = valor do mês ÷ maior valor (em %)
   const maiorValor = Math.max(...gastosMensais.map(g => parseFloat(g.total)));
 
   const nomesMeses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -119,6 +127,7 @@ function renderizarGraficoBarras(gastosMensais) {
   container.innerHTML = `
     <div class="grafico-barras">
       ${gastosMensais.map(g => {
+        // g.mes vem como "AAAA-MM"; o mês vira índice de nomesMeses (1 = Jan)
         const [ano, mes] = g.mes.split('-');
         const altura = maiorValor > 0 ? (parseFloat(g.total) / maiorValor) * 100 : 0;
         return `
@@ -167,6 +176,7 @@ function renderizarGraficoConsumo(abastecimentos) {
   }
 
   // Calcula consumo entre cada par de abastecimentos consecutivos
+  // (km rodados desde o anterior ÷ litros deste; mesma conta de fuelController.listar)
   const consumos = [];
   for (let i = 1; i < abastecimentos.length; i++) {
     const kmRodados = abastecimentos[i].quilometragem - abastecimentos[i - 1].quilometragem;
@@ -183,6 +193,7 @@ function renderizarGraficoConsumo(abastecimentos) {
   container.innerHTML = `
     <div class="grafico-barras">
       ${consumos.map(c => {
+        // Rótulo da barra: só "dd/mm" (os 5 primeiros caracteres da data formatada)
         const altura = maiorConsumo > 0 ? (parseFloat(c.consumo) / maiorConsumo) * 100 : 0;
         return `
           <div class="barra-item">
@@ -206,4 +217,5 @@ document.getElementById('btnBaixarRelatorio').addEventListener('click', async ()
   }
 });
 
+// Carrega os dados ao abrir a página
 carregarDashboard();

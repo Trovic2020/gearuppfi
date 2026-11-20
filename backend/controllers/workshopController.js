@@ -1,3 +1,6 @@
+// Controller de OFICINAS (rotas em /api/oficinas).
+// As oficinas pertencem ao usuário, não a um veículo: a mesma oficina pode ser escolhida
+// nas manutenções de qualquer veículo dele. Aqui a exclusão é de verdade (DELETE), não soft delete.
 const pool = require('../config/database');
 
 // ===== LISTAR OFICINAS DO USUÁRIO =====

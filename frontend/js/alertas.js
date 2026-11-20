@@ -1,3 +1,5 @@
+// Tela de alertas (alertas.html): lista os alertas por status (abas) e permite resolver ou ignorar.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('alertas.html');
 
@@ -7,8 +9,10 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Veículo escolhido na tela de veículos (o id dele entra em todas as chamadas à API)
 const veiculo = veiculoSelecionado();
 
+// Ícone de cada tipo de alerta (tipo desconhecido usa 🔔)
 const ICONES_TIPO = {
   'Troca de Óleo': '🛢️',
   'Revisão': '🔧',
@@ -19,6 +23,7 @@ const ICONES_TIPO = {
   'Documento': '📄'
 };
 
+// Status da aba selecionada (abre na aba Pendente). Vazio = todos os status
 let statusAtivo = 'Pendente';
 
 // ===== CARREGAR ALERTAS =====
@@ -33,8 +38,10 @@ async function carregarLista() {
       return;
     }
 
+    // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     container.innerHTML = alertas.map(a => {
-      // Define a classe visual de urgência baseado no tipo/status
+      // Define a classe visual de urgência pelo título: "vencido" ou "precisa ser trocado" = crítico
+      // (mesmos textos que o backend usa em alertController.ehCritico)
       const urgente = a.titulo.toLowerCase().includes('vencid') || a.titulo.toLowerCase().includes('precisa ser trocado');
       const classeUrgencia = urgente ? 'critico' : 'atencao';
 
@@ -77,9 +84,10 @@ document.querySelectorAll('.filtro-tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.filtro-tab').forEach(t => t.classList.remove('ativo'));
     tab.classList.add('ativo');
-    statusAtivo = tab.dataset.status;
+    statusAtivo = tab.dataset.status; // vem do atributo data-status da aba no HTML
     carregarLista();
   });
 });
 
+// Carrega os dados ao abrir a página
 carregarLista();

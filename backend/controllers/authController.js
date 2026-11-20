@@ -1,3 +1,6 @@
+// Controller de AUTENTICAÇÃO e PERFIL (rotas em /api/auth).
+// Senhas são guardadas só como hash bcrypt; o login devolve um JWT assinado com JWT_SECRET
+// que contém apenas o id do usuário ({ id }) e vale 7 dias.
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/database');
@@ -33,7 +36,7 @@ async function cadastrar(req, res) {
       return res.status(409).json({ erro: 'Este e-mail já está cadastrado.' });
     }
 
-    // Criptografa a senha
+    // Gera o hash da senha (10 = custo do bcrypt; a senha original nunca é salva)
     const senhaHash = await bcrypt.hash(senha, 10);
 
     const [resultado] = await pool.query(
@@ -41,6 +44,7 @@ async function cadastrar(req, res) {
       [nome, email, telefone || null, senhaHash]
     );
 
+    // Já devolve o token, para o usuário entrar logado logo após o cadastro
     const token = jwt.sign({ id: resultado.insertId }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
     return res.status(201).json({
@@ -67,11 +71,13 @@ async function login(req, res) {
 
     const [usuarios] = await pool.query('SELECT * FROM usuarios WHERE email = ?', [email]);
 
+    // Mesma mensagem para e-mail inexistente e senha errada: não revela quais e-mails têm conta
     if (usuarios.length === 0) {
       return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
     }
 
     const usuario = usuarios[0];
+    // Compara a senha digitada com o hash salvo no banco
     const senhaCorreta = await bcrypt.compare(senha, usuario.senha);
 
     if (!senhaCorreta) {
@@ -80,6 +86,7 @@ async function login(req, res) {
 
     const token = jwt.sign({ id: usuario.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
+    // Devolve só os dados públicos do usuário (nunca o hash da senha)
     return res.json({
       mensagem: 'Login realizado com sucesso!',
       token,
@@ -155,6 +162,7 @@ async function alterarSenha(req, res) {
       return res.status(400).json({ erro: 'A nova senha deve ter no mínimo 6 caracteres.' });
     }
 
+    // Confere a senha atual antes de trocar (req.usuarioId vem do token, via authMiddleware)
     const [usuarios] = await pool.query('SELECT senha FROM usuarios WHERE id = ?', [req.usuarioId]);
     const senhaCorreta = await bcrypt.compare(senhaAtual, usuarios[0].senha);
 

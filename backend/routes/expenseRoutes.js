@@ -1,3 +1,5 @@
+// Rotas de gastos de um veículo, montadas em /api/veiculos/:veiculoId/gastos (ver vehicleRoutes.js).
+// mergeParams: true deixa este router ler o :veiculoId definido no router pai. A lógica fica em controllers/expenseController.js.
 const express = require('express');
 const router = express.Router({ mergeParams: true });
 const expenseController = require('../controllers/expenseController');

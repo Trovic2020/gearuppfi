@@ -1,3 +1,5 @@
+// Rotas de veículos, montadas em /api/veiculos (ver server.js).
+// Além do CRUD do veículo, encaixa aqui os routers de cada módulo por veículo.
 const express = require('express');
 const router = express.Router();
 const vehicleController = require('../controllers/vehicleController');

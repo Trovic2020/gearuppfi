@@ -1,5 +1,8 @@
+// Tela de perfil (perfil.html): editar nome/telefone e trocar a senha.
+// Não depende de veículo selecionado, por isso não monta o menu lateral.
 exigirLogin();
 
+// Botão "Sair" do topo
 document.getElementById('btnSair').addEventListener('click', logout);
 
 // ===== CARREGAR DADOS ATUAIS =====
@@ -75,7 +78,7 @@ document.getElementById('formSenha').addEventListener('submit', async (evento) =
     });
 
     mostrarMensagem('mensagemSenha', 'Senha alterada com sucesso!', 'sucesso');
-    document.getElementById('formSenha').reset();
+    document.getElementById('formSenha').reset(); // limpa os campos de senha
   } catch (erro) {
     mostrarMensagem('mensagemSenha', erro.message, 'erro');
   } finally {
@@ -84,4 +87,5 @@ document.getElementById('formSenha').addEventListener('submit', async (evento) =
   }
 });
 
+// Ao abrir a página, já preenche o formulário
 carregarPerfil();

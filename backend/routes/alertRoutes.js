@@ -1,3 +1,5 @@
+// Rotas de alertas de um veículo, montadas em /api/veiculos/:veiculoId/alertas (ver vehicleRoutes.js).
+// mergeParams: true deixa este router ler o :veiculoId definido no router pai. A lógica fica em controllers/alertController.js.
 const express = require('express');
 const router = express.Router({ mergeParams: true });
 const alertController = require('../controllers/alertController');

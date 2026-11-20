@@ -1,3 +1,6 @@
+// Controller de SEGUROS do veículo (rotas em /api/veiculos/:veiculoId/seguros).
+// Seguro com valor gera uma linha em gastos (categoria 'Seguro', origem_tipo = 'seguro'),
+// datada pela data de contratação. A exclusão é soft delete (coluna ativo).
 const pool = require('../config/database');
 
 // Confere se o veículo pertence ao usuário logado (true/false)
@@ -12,11 +15,13 @@ async function veiculoPertenceAoUsuario(veiculoId, usuarioId) {
 // Calcula status de vencimento a partir de uma data
 // Retorna os dias restantes e o status: Vencido, Vence em breve (até 30 dias) ou Em dia
 function calcularStatusVencimento(dataVencimento) {
+  // Zera as horas para contar dias inteiros entre hoje e o vencimento
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
   const vencimento = new Date(dataVencimento);
   vencimento.setHours(0, 0, 0, 0);
 
+  // Diferença em milissegundos convertida para dias (negativo = já venceu)
   const diasRestantes = Math.round((vencimento - hoje) / (1000 * 60 * 60 * 24));
 
   let status = 'Em dia';
@@ -42,6 +47,7 @@ async function listar(req, res) {
       [veiculoId]
     );
 
+    // Acrescenta dias_restantes e status a cada seguro (calculados na hora, não ficam no banco)
     const comStatus = seguros.map(seguro => ({
       ...seguro,
       ...calcularStatusVencimento(seguro.data_vencimento)
@@ -128,6 +134,7 @@ async function editar(req, res) {
         `UPDATE gastos SET descricao = ?, valor = ?, data_gasto = ? WHERE origem_tipo = 'seguro' AND origem_id = ?`,
         [`Seguro - ${seguradora}`, valor, data_contratacao, id]
       );
+      // Nenhuma linha atualizada = o seguro ainda não tinha gasto (antes estava sem valor), então cria
       if (atualizado.affectedRows === 0) {
         await pool.query(
           `INSERT INTO gastos (veiculo_id, categoria, descricao, valor, data_gasto, origem_tipo, origem_id)
@@ -163,6 +170,7 @@ async function excluir(req, res) {
       return res.status(404).json({ erro: 'Seguro não encontrado.' });
     }
 
+    // Soft delete: só marca como inativo
     await pool.query('UPDATE seguros SET ativo = FALSE WHERE id = ? AND veiculo_id = ?', [id, veiculoId]);
 
     // Seguro removido não conta mais nos gastos nem deixa alerta pendente para trás

@@ -2,8 +2,9 @@
 // paginaAtiva é o arquivo da tela atual, que fica destacado no menu.
 function renderizarMenuLateral(paginaAtiva) {
   const veiculo = exigirVeiculoSelecionado();
-  if (!veiculo) return;
+  if (!veiculo) return; // sem veículo, exigirVeiculoSelecionado já está redirecionando
 
+  // Telas do menu, na ordem em que aparecem. Para adicionar uma tela, inclua um item aqui
   const itens = [
     { pagina: 'dashboard.html', label: '📊 Dashboard' },
     { pagina: 'manutencoes.html', label: '🔧 Manutenções' },
@@ -30,5 +31,6 @@ function renderizarMenuLateral(paginaAtiva) {
     </nav>
   `;
 
+  // A página precisa ter um elemento com id="menuLateral" para receber o menu
   document.getElementById('menuLateral').innerHTML = html;
 }

@@ -1,3 +1,5 @@
+// Rotas de abastecimentos de um veículo, montadas em /api/veiculos/:veiculoId/abastecimentos (ver vehicleRoutes.js).
+// mergeParams: true deixa este router ler o :veiculoId definido no router pai. A lógica fica em controllers/fuelController.js.
 const express = require('express');
 const router = express.Router({ mergeParams: true });
 const fuelController = require('../controllers/fuelController');

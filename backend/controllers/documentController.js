@@ -1,3 +1,7 @@
+// Controller de DOCUMENTOS do veículo (rotas em /api/veiculos/:veiculoId/documentos).
+// O arquivo é gravado em uploads/documentos pelo multer (config/upload.js) ANTES de o
+// controller rodar; por isso, quando a validação falha, o controller apaga o arquivo do disco.
+// No banco, nome_arquivo guarda o nome original e caminho_arquivo o nome aleatório no disco.
 const pool = require('../config/database');
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +31,8 @@ async function listar(req, res) {
       [veiculoId]
     );
 
-    // Monta a URL completa de acesso a cada arquivo
+    // Monta a URL pública de cada arquivo (servida por express.static em /uploads).
+    // path.basename garante que só o nome do arquivo entra na URL
     const comUrl = documentos.map(doc => ({
       ...doc,
       url: `/uploads/documentos/${path.basename(doc.caminho_arquivo)}`
@@ -63,6 +68,7 @@ async function cadastrar(req, res) {
       return res.status(400).json({ erro: 'Tipo de documento é obrigatório.' });
     }
 
+    // req.file.originalname = nome que o usuário enviou; req.file.filename = nome gerado no disco
     const [resultado] = await pool.query(
       `INSERT INTO documentos (veiculo_id, tipo_documento, nome_arquivo, caminho_arquivo, data_vencimento, observacoes)
        VALUES (?, ?, ?, ?, ?, ?)`,

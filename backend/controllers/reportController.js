@@ -1,3 +1,6 @@
+// Controller de RELATÓRIOS do veículo (rota GET /api/veiculos/:veiculoId/relatorios/completo).
+// Gera o PDF com PDFKit e escreve direto na resposta HTTP (stream), sem salvar arquivo no disco.
+// No frontend, api.js recebe a resposta como blob e dispara o download.
 const pool = require('../config/database');
 const PDFDocument = require('pdfkit');
 
@@ -16,6 +19,7 @@ function formatarMoeda(valor) {
 }
 
 // Formata uma data no padrão brasileiro (dd/mm/aaaa). Sem data, mostra "-"
+// timeZone 'UTC' evita que a data apareça um dia antes por causa do fuso horário do servidor
 function formatarData(data) {
   if (!data) return '-';
   return new Date(data).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
@@ -33,7 +37,8 @@ async function gerarRelatorioCompleto(req, res) {
       return res.status(404).json({ erro: 'Veículo não encontrado.' });
     }
 
-    // Busca todos os dados necessários
+    // Busca todos os dados necessários ANTES de começar o PDF: depois que o PDF começa a ser
+    // enviado, não dá mais para responder com um erro em JSON
     const [manutencoes] = await pool.query(
       `SELECT m.*, o.nome AS oficina_nome FROM manutencoes m 
        LEFT JOIN oficinas o ON m.oficina_id = o.id 
@@ -69,7 +74,10 @@ async function gerarRelatorioCompleto(req, res) {
     // Configura a resposta HTTP para "baixar" o PDF
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename=relatorio-${veiculo.placa}.pdf`);
+    // Liga o PDF à resposta: tudo que for escrito em "doc" daqui em diante vai para o navegador
     doc.pipe(res);
+
+    // Cada seção segue o mesmo padrão: título (14pt, sublinhado), conteúdo (11pt) e um espaço no fim
 
     // --- Cabeçalho ---
     doc.fontSize(20).fillColor('#0C447C').text('GearUp - Relatório do Veículo', { align: 'center' });
@@ -152,7 +160,7 @@ async function gerarRelatorioCompleto(req, res) {
       });
     }
 
-    // Finaliza o PDF
+    // Finaliza o PDF (fecha o stream e encerra a resposta)
     doc.end();
 
   } catch (erro) {

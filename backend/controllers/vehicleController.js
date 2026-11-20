@@ -1,3 +1,6 @@
+// Controller de VEÍCULOS (rotas em /api/veiculos).
+// Todas as consultas filtram por usuario_id = req.usuarioId, então cada usuário só vê e altera
+// os próprios veículos. A exclusão é soft delete (coluna ativo), para não perder o histórico.
 const pool = require('../config/database');
 const fs = require('fs');
 const path = require('path');
@@ -31,7 +34,7 @@ async function cadastrar(req, res) {
       return res.status(400).json({ erro: 'Marca, modelo, placa e tipo de combustível são obrigatórios.' });
     }
 
-    // Verifica se já existe essa placa para esse usuário
+    // Verifica se já existe essa placa para esse usuário (ativo ou excluído)
     const [existentes] = await pool.query(
       'SELECT id, ativo FROM veiculos WHERE usuario_id = ? AND placa = ?',
       [req.usuarioId, placa]
@@ -61,6 +64,7 @@ async function cadastrar(req, res) {
       });
     }
 
+    // Placa nova: cria o veículo. Campos opcionais vazios viram null (quilometragem vira 0)
     const [resultado] = await pool.query(
       `INSERT INTO veiculos 
         (usuario_id, marca, modelo, ano_fabricacao, ano_modelo, cor, placa, 
@@ -109,6 +113,7 @@ async function editar(req, res) {
     }
 
     // Campos que não vieram na requisição mantêm o valor atual (a foto tem rota própria e nunca muda aqui)
+    // manter(campo): não veio no body -> valor atual do banco; veio vazio -> null; veio preenchido -> valor novo
     const atual = veiculos[0];
     const manter = (campo) => (req.body[campo] !== undefined ? req.body[campo] || null : atual[campo]);
 
@@ -145,6 +150,7 @@ async function atualizarFoto(req, res) {
     );
 
     if (veiculos.length === 0) {
+      // O multer já gravou a imagem no disco: apaga para não deixar arquivo solto
       if (req.file) fs.unlinkSync(req.file.path);
       return res.status(404).json({ erro: 'Veículo não encontrado.' });
     }
@@ -162,6 +168,7 @@ async function atualizarFoto(req, res) {
       }
     }
 
+    // Caminho público da nova foto (servido por express.static em /uploads)
     const novaFotoUrl = `/uploads/veiculos/${req.file.filename}`;
 
     await pool.query(

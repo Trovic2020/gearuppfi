@@ -1,3 +1,5 @@
+// Tela de abastecimentos (abastecimentos.html): indicadores de consumo e tabela com cadastro, edição e exclusão.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('abastecimentos.html');
 
@@ -7,8 +9,10 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Veículo escolhido na tela de veículos (o id dele entra em todas as chamadas à API)
 const veiculo = veiculoSelecionado();
 
+// Modal do formulário: o mesmo formulário serve para cadastrar e para editar
 const modal = document.getElementById('modal');
 const formItem = document.getElementById('formItem');
 const tituloModal = document.getElementById('tituloModal');
@@ -38,6 +42,7 @@ async function carregarIndicadores() {
       </div>
     `;
   } catch (erro) {
+    // Falha nos indicadores não bloqueia a tela: só registra no console
     console.error('Erro ao carregar indicadores:', erro);
   }
 }
@@ -54,6 +59,7 @@ async function carregarLista() {
       return;
     }
 
+    // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     corpo.innerHTML = abastecimentos.map(a => `
       <tr>
         <td>${formatarData(a.data_abastecimento)}</td>
@@ -71,6 +77,7 @@ async function carregarLista() {
       </tr>
     `).join('');
 
+    // Guarda a lista na memória para o editarItem preencher o formulário sem nova chamada à API
     window._abastecimentosCache = abastecimentos;
 
   } catch (erro) {
@@ -84,7 +91,7 @@ document.getElementById('btnNova').addEventListener('click', () => {
   tituloModal.textContent = 'Novo Abastecimento';
   formItem.reset();
   document.getElementById('itemId').value = '';
-  document.getElementById('tanqueCheio').checked = true;
+  document.getElementById('tanqueCheio').checked = true; // novo abastecimento começa marcado como tanque cheio
   esconderMensagem('mensagemModal');
   modal.classList.remove('oculto');
 });
@@ -150,6 +157,7 @@ formItem.addEventListener('submit', async (evento) => {
   };
 
   try {
+    // O campo oculto itemId só tem valor quando o modal foi aberto pelo botão Editar
     const id = document.getElementById('itemId').value;
 
     if (id) {
@@ -169,5 +177,6 @@ formItem.addEventListener('submit', async (evento) => {
   }
 });
 
+// Carrega os dados ao abrir a página
 carregarLista();
 carregarIndicadores();

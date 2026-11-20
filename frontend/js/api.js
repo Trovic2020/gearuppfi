@@ -1,4 +1,9 @@
+// Camada de acesso à API do backend. É o único arquivo do frontend que chama fetch:
+// as telas usam os objetos abaixo (AuthAPI, VeiculosAPI, ...), um por módulo da API.
+// Carregado primeiro em todas as páginas (antes de utils.js e do script da tela).
+
 // ===== CONFIGURAÇÃO BASE =====
+// Endereço da API (fixo para rodar local; mude aqui se o backend estiver em outro lugar)
 const API_URL = 'http://localhost:3000/api';
 
 // ===== FUNÇÃO GENÉRICA DE REQUISIÇÃO =====
@@ -30,6 +35,8 @@ async function apiRequest(endpoint, metodo = 'GET', dados = null, comArquivo = f
   const resposta = await fetch(`${API_URL}${endpoint}`, opcoes);
 
   // Se o token expirou ou é inválido, desloga automaticamente
+  // (não redireciona se já estiver no login ou na página inicial, para não entrar em loop;
+  // o erro continua seguindo abaixo e a tela mostra a mensagem da API)
   if (resposta.status === 401) {
     localStorage.removeItem('gearup_token');
     localStorage.removeItem('gearup_usuario');
@@ -48,6 +55,8 @@ async function apiRequest(endpoint, metodo = 'GET', dados = null, comArquivo = f
 
   const json = await resposta.json();
 
+  // A API responde erros como { erro: '...' }: essa mensagem vira o erro.message que as telas exibem.
+  // erro.status guarda o código HTTP (ex: oficinas.js usa o 409 para pedir confirmação)
   if (!resposta.ok) {
     const erro = new Error(json.erro || 'Erro ao processar a requisição.');
     erro.status = resposta.status;
@@ -56,6 +65,10 @@ async function apiRequest(endpoint, metodo = 'GET', dados = null, comArquivo = f
 
   return json;
 }
+
+// ===== MÓDULOS DA API =====
+// Cada objeto agrupa as chamadas de um módulo. Cada função monta o endpoint e o método HTTP
+// e devolve a Promise do apiRequest (use com await). Os endpoints espelham as rotas em backend/routes.
 
 // ===== MÓDULO: AUTENTICAÇÃO =====
 // Cadastro, login, perfil e senha (/api/auth)
@@ -133,6 +146,7 @@ const OficinasAPI = {
 
 // ===== MÓDULO: GASTOS =====
 // Listar gastos (filtros na query string), resumos para os gráficos, cadastro e exclusão de gastos manuais
+// "filtros" já vem montado pela tela, com o "?" (ex: '?categoria=Seguro&ano=2026')
 const GastosAPI = {
   listar: (veiculoId, filtros = '') => apiRequest(`/veiculos/${veiculoId}/gastos${filtros}`),
   resumoPorCategoria: (veiculoId) => apiRequest(`/veiculos/${veiculoId}/gastos/resumo-categoria`),
@@ -165,6 +179,7 @@ const SaudeAPI = {
 const RelatoriosAPI = {
   baixarCompleto: async (veiculoId) => {
     const blob = await apiRequest(`/veiculos/${veiculoId}/relatorios/completo`);
+    // Cria uma URL temporária para o PDF e clica num link invisível para baixar
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -172,6 +187,6 @@ const RelatoriosAPI = {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    window.URL.revokeObjectURL(url);
+    window.URL.revokeObjectURL(url); // libera a memória da URL temporária
   }
 };

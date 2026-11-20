@@ -1,3 +1,5 @@
+// Tela de veículos (veiculos.html): tela central depois do login. Lista os veículos do usuário,
+// cadastra/edita/exclui e, ao clicar num card, salva o veículo selecionado e abre o dashboard dele.
 exigirLogin();
 
 // ===== ELEMENTOS =====
@@ -8,6 +10,7 @@ const formVeiculo = document.getElementById('formVeiculo');
 const tituloModalVeiculo = document.getElementById('tituloModalVeiculo');
 const previaFoto = document.getElementById('previaFoto');
 
+// URL base do backend, para montar o link da foto (a API devolve só "/uploads/veiculos/...")
 const BASE_URL_ARQUIVOS = 'http://localhost:3000';
 
 // ===== EXIBE NOME DO USUÁRIO NO TOPO =====
@@ -35,6 +38,7 @@ async function carregarVeiculos() {
     listaVeiculos.classList.remove('oculto');
     estadoVazio.classList.add('oculto');
 
+    // Sem foto, o card mostra um ícone de carro em SVG
     listaVeiculos.innerHTML = veiculos.map(v => `
       <div class="card-veiculo" data-id="${v.id}">
         <div class="card-veiculo-acoes">
@@ -58,6 +62,7 @@ async function carregarVeiculos() {
     // Clique no card (fora dos botões) leva pro dashboard daquele veículo
     document.querySelectorAll('.card-veiculo').forEach(card => {
       card.addEventListener('click', () => {
+        // "==" de propósito: dataset.id é texto e v.id é número
         const veiculo = veiculos.find(v => v.id == card.dataset.id);
         salvarVeiculoSelecionado(veiculo);
         window.location.href = 'dashboard.html';
@@ -67,7 +72,7 @@ async function carregarVeiculos() {
     // Botão de excluir
     document.querySelectorAll('.card-veiculo-excluir').forEach(botao => {
       botao.addEventListener('click', async (evento) => {
-        evento.stopPropagation();
+        evento.stopPropagation(); // impede que o clique chegue ao card e abra o dashboard
         const id = botao.dataset.excluirId;
         const veiculo = veiculos.find(v => v.id == id);
 
@@ -86,7 +91,7 @@ async function carregarVeiculos() {
     // Botão de editar
     document.querySelectorAll('.card-veiculo-editar').forEach(botao => {
       botao.addEventListener('click', (evento) => {
-        evento.stopPropagation();
+        evento.stopPropagation(); // impede que o clique chegue ao card e abra o dashboard
         const veiculo = veiculos.find(v => v.id == botao.dataset.editarId);
         abrirModalEditarVeiculo(veiculo);
       });
@@ -97,6 +102,7 @@ async function carregarVeiculos() {
   }
 }
 
+// Carrega os veículos ao abrir a página
 carregarVeiculos();
 
 // ===== ABRIR MODAL: NOVO VEÍCULO =====
@@ -111,6 +117,7 @@ function abrirModalNovoVeiculo() {
   modalVeiculo.classList.remove('oculto');
 }
 
+// Dois botões abrem o mesmo modal: o do topo e o do estado vazio (quando não há veículos)
 document.getElementById('btnNovoVeiculo').addEventListener('click', abrirModalNovoVeiculo);
 document.getElementById('btnNovoVeiculoVazio').addEventListener('click', abrirModalNovoVeiculo);
 
@@ -128,7 +135,7 @@ function abrirModalEditarVeiculo(veiculo) {
   document.getElementById('quilometragemAtual').value = veiculo.quilometragem_atual;
   document.getElementById('tipoCombustivel').value = veiculo.tipo_combustivel;
   document.getElementById('dataAquisicao').value = formatarDataParaInput(veiculo.data_aquisicao);
-  document.getElementById('fotoVeiculo').value = '';
+  document.getElementById('fotoVeiculo').value = ''; // campo de arquivo começa vazio; a foto atual aparece na prévia
 
   if (veiculo.foto_url) {
     previaFoto.src = `${BASE_URL_ARQUIVOS}${veiculo.foto_url}`;
@@ -157,6 +164,8 @@ formVeiculo.addEventListener('submit', async (evento) => {
   btn.disabled = true;
   btn.textContent = 'Salvando...';
 
+  // Valor de compra, chassi e renavam não estão no formulário: como não são enviados,
+  // o backend (vehicleController.editar) mantém os valores que já estavam salvos
   const dados = {
     marca: document.getElementById('marca').value.trim(),
     modelo: document.getElementById('modelo').value.trim(),
@@ -170,6 +179,7 @@ formVeiculo.addEventListener('submit', async (evento) => {
   };
 
   try {
+    // veiculoId oculto preenchido = edição; vazio = cadastro (o id novo vem na resposta da API)
     const id = document.getElementById('veiculoId').value;
     let veiculoId = id;
 
@@ -199,7 +209,8 @@ formVeiculo.addEventListener('submit', async (evento) => {
 });
 
 // ===== PRÉVIA DA FOTO AO SELECIONAR (antes de salvar) =====
-// Lê a imagem escolhida e mostra na prévia
+// Lê a imagem escolhida e mostra na prévia (FileReader converte o arquivo num data URL local,
+// sem enviar nada para a API)
 document.getElementById('fotoVeiculo').addEventListener('change', (evento) => {
   const arquivo = evento.target.files[0];
   if (!arquivo) return;

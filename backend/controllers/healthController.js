@@ -1,3 +1,6 @@
+// Controller da SAÚDE do veículo (rota GET /api/veiculos/:veiculoId/saude).
+// Só leitura: calcula a pontuação na hora a partir de seguros, documentos, pneus e
+// manutenções; nada é salvo no banco.
 const pool = require('../config/database');
 
 // Busca o veículo, desde que pertença ao usuário logado. Retorna null se não pertencer
@@ -21,10 +24,12 @@ async function calcularSaude(req, res) {
       return res.status(404).json({ erro: 'Veículo não encontrado.' });
     }
 
+    // Cada critério entra nesta lista (com pontos, máximo e um texto explicando) para a tela de saúde
     const criterios = [];
     let pontuacaoTotal = 0;
 
     // ===== 1. SEGURO ATIVO (20 pontos) =====
+    // Basta um seguro ativo que ainda não venceu
     const [seguros] = await pool.query(
       `SELECT * FROM seguros WHERE veiculo_id = ? AND ativo = TRUE 
        AND data_vencimento >= CURDATE() ORDER BY data_vencimento DESC LIMIT 1`,
@@ -40,6 +45,7 @@ async function calcularSaude(req, res) {
     pontuacaoTotal += temSeguroValido ? 20 : 0;
 
     // ===== 2. DOCUMENTAÇÃO REGULAR (20 pontos) =====
+    // Perde os 20 pontos se houver qualquer documento vencido (documentos sem vencimento não contam)
     const [documentosVencidos] = await pool.query(
       `SELECT COUNT(*) AS total FROM documentos 
        WHERE veiculo_id = ? AND data_vencimento IS NOT NULL AND data_vencimento < CURDATE()`,
@@ -60,6 +66,7 @@ async function calcularSaude(req, res) {
       [veiculoId]
     );
 
+    // Percorre os pneus guardando o maior desgaste; um pneu com 100% ou mais já zera o critério
     let pneusOk = true;
     let piorPercentual = 0;
     for (const pneu of pneus) {
@@ -81,6 +88,7 @@ async function calcularSaude(req, res) {
     pontuacaoTotal += pontosPneus;
 
     // ===== 4. TROCA DE ÓLEO EM DIA (20 pontos) =====
+    // Procura a manutenção mais recente cujo tipo de serviço contém "óleo"
     const [ultimaTrocaOleo] = await pool.query(
       `SELECT * FROM manutencoes WHERE veiculo_id = ? AND tipo_servico LIKE '%óleo%' 
        ORDER BY data_servico DESC LIMIT 1`,
@@ -91,8 +99,10 @@ async function calcularSaude(req, res) {
     let detalheOleo = 'Nenhuma troca de óleo registrada.';
     if (ultimaTrocaOleo.length > 0) {
       const kmDesdeTroca = veiculo.quilometragem_atual - ultimaTrocaOleo[0].quilometragem;
+      // Meses aproximados (conta 30 dias por mês)
       const mesesDesdeTroca = (new Date() - new Date(ultimaTrocaOleo[0].data_servico)) / (1000 * 60 * 60 * 24 * 30);
 
+      // Em dia = até 10.000 km E até 12 meses desde a última troca
       if (kmDesdeTroca <= 10000 && mesesDesdeTroca <= 12) {
         pontosOleo = 20;
         detalheOleo = `Última troca há ${kmDesdeTroca} km, dentro do intervalo recomendado.`;
@@ -104,7 +114,7 @@ async function calcularSaude(req, res) {
     pontuacaoTotal += pontosOleo;
 
     // ===== 5. MANUTENÇÕES EM DIA (20 pontos) =====
-    // Critério: pelo menos uma manutenção registrada nos últimos 6 meses OU nenhuma manutenção pendente crítica
+    // Critério: pelo menos uma manutenção registrada nos últimos 6 meses
     const [manutencaoRecente] = await pool.query(
       `SELECT COUNT(*) AS total FROM manutencoes 
        WHERE veiculo_id = ? AND data_servico >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)`,
@@ -122,6 +132,7 @@ async function calcularSaude(req, res) {
     pontuacaoTotal += manutencaoEmDia ? 20 : 0;
 
     // ===== CLASSIFICAÇÃO FINAL =====
+    // Total vai de 0 a 100 (5 critérios × 20 pontos)
     let classificacao = 'Necessita manutenção';
     if (pontuacaoTotal >= 90) classificacao = 'Excelente';
     else if (pontuacaoTotal >= 60) classificacao = 'Atenção';

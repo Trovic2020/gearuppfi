@@ -1,3 +1,8 @@
+// Controller de GASTOS do veículo (rotas em /api/veiculos/:veiculoId/gastos).
+// A tabela gastos é o livro-caixa consolidado do veículo: além dos gastos manuais lançados
+// aqui (origem_tipo = 'manual'), recebe linhas automáticas criadas pelos controllers de
+// abastecimento, manutenção e seguro (origem_tipo + origem_id apontam para o registro de origem).
+// Não há edição de gasto; as linhas automáticas só mudam pela tela de origem.
 const pool = require('../config/database');
 
 // Confere se o veículo pertence ao usuário logado (true/false)
@@ -21,6 +26,7 @@ async function listar(req, res) {
       return res.status(404).json({ erro: 'Veículo não encontrado.' });
     }
 
+    // Monta o SQL aos poucos: cada filtro informado acrescenta uma condição e um parâmetro
     let sql = 'SELECT * FROM gastos WHERE veiculo_id = ?';
     const params = [veiculoId];
 
@@ -59,6 +65,7 @@ async function cadastrar(req, res) {
       return res.status(404).json({ erro: 'Veículo não encontrado.' });
     }
 
+    // Mesmas categorias usadas nos gastos automáticos e nas cores do frontend (js/financeiro.js)
     const categoriasValidas = ['Combustível', 'Manutenção', 'Seguro', 'Pneus', 'Documentação', 'Outros'];
     if (!categoria || !categoriasValidas.includes(categoria)) {
       return res.status(400).json({ erro: 'Categoria inválida.' });
@@ -99,6 +106,7 @@ async function excluir(req, res) {
       return res.status(404).json({ erro: 'Gasto não encontrado.' });
     }
 
+    // Gasto automático: apagar aqui deixaria o livro-caixa fora de sincronia com o registro de origem
     if (gastos[0].origem_tipo !== 'manual') {
       return res.status(400).json({
         erro: `Este gasto foi gerado automaticamente por um registro de ${gastos[0].origem_tipo}. Exclua-o na tela correspondente.`

@@ -1,3 +1,5 @@
+// Tela de manutenções (manutencoes.html): tabela com cadastro, edição e exclusão das manutenções do veículo.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('manutencoes.html');
 
@@ -7,14 +9,17 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Veículo escolhido na tela de veículos (o id dele entra em todas as chamadas à API)
 const veiculo = veiculoSelecionado();
 
+// Modal do formulário: o mesmo formulário serve para cadastrar e para editar
 const modal = document.getElementById('modal');
 const formItem = document.getElementById('formItem');
 const tituloModal = document.getElementById('tituloModal');
 
 // ===== CARREGAR OFICINAS NO SELECT =====
 // Busca as oficinas do usuário e adiciona cada uma como opção no select do formulário
+// (a opção vazia "Nenhuma" já vem no HTML)
 async function carregarOficinasNoSelect() {
   try {
     const oficinas = await OficinasAPI.listar();
@@ -42,6 +47,7 @@ async function carregarLista() {
       return;
     }
 
+    // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     corpo.innerHTML = manutencoes.map(m => `
       <tr>
         <td>${formatarData(m.data_servico)}</td>
@@ -134,6 +140,7 @@ formItem.addEventListener('submit', async (evento) => {
   };
 
   try {
+    // O campo oculto itemId só tem valor quando o modal foi aberto pelo botão Editar
     const id = document.getElementById('itemId').value;
 
     if (id) {
@@ -152,5 +159,6 @@ formItem.addEventListener('submit', async (evento) => {
   }
 });
 
+// Carrega os dados ao abrir a página
 carregarOficinasNoSelect();
 carregarLista();

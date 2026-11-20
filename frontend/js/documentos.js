@@ -1,3 +1,5 @@
+// Tela de documentos (documentos.html): cards dos arquivos enviados, upload e exclusão.
+// Início padrão das telas do app: exige login, monta o menu lateral e mostra o nome no topo.
 exigirLogin();
 renderizarMenuLateral('documentos.html');
 
@@ -7,11 +9,14 @@ if (usuario) {
 }
 document.getElementById('btnSair').addEventListener('click', logout);
 
+// Veículo escolhido na tela de veículos (o id dele entra em todas as chamadas à API)
 const veiculo = veiculoSelecionado();
 
+// Modal do formulário de envio (documento não tem edição: para trocar, exclua e envie de novo)
 const modal = document.getElementById('modal');
 const formItem = document.getElementById('formItem');
 
+// Ícone de cada tipo de documento (tipo desconhecido usa 📄)
 const ICONES_TIPO = {
   'CRLV': '🚙',
   'Licenciamento': '📋',
@@ -22,6 +27,7 @@ const ICONES_TIPO = {
 };
 
 // URL base do backend, para montar o link completo do arquivo
+// (a API devolve só o caminho, ex: "/uploads/documentos/abc.pdf"; deve bater com API_URL em api.js)
 const BASE_URL_ARQUIVOS = 'http://localhost:3000';
 
 // ===== CARREGAR LISTA =====
@@ -36,6 +42,7 @@ async function carregarLista() {
       return;
     }
 
+    // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     grid.innerHTML = documentos.map(d => `
       <div class="card-documento">
         <div class="card-documento-topo">
@@ -104,7 +111,8 @@ formItem.addEventListener('submit', async (evento) => {
   btn.disabled = true;
   btn.textContent = 'Enviando...';
 
-  // Upload usa FormData, não JSON
+  // Upload usa FormData, não JSON. O nome do campo do arquivo ("arquivo") precisa ser o mesmo
+  // de upload.single('arquivo') em backend/routes/documentRoutes.js
   const formData = new FormData();
   formData.append('arquivo', arquivoInput.files[0]);
   formData.append('tipo_documento', document.getElementById('tipoDocumento').value);
@@ -123,4 +131,5 @@ formItem.addEventListener('submit', async (evento) => {
   }
 });
 
+// Carrega os dados ao abrir a página
 carregarLista();

@@ -1,3 +1,5 @@
+// Rotas de autenticação e perfil, montadas em /api/auth (ver server.js).
+// Cadastro e login são públicos; as rotas de perfil recebem o authMiddleware uma a uma.
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');

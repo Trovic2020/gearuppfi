@@ -1,3 +1,7 @@
+// Controller de ALERTAS do veículo (rotas em /api/veiculos/:veiculoId/alertas).
+// Os alertas não são criados quando um pneu, seguro ou documento é gravado: eles são
+// gerados sob demanda por gerarAlertasDoVeiculo, que roda ao listar os alertas e ao
+// carregar o dashboard (dashboardController).
 const pool = require('../config/database');
 
 // Confere se o veículo pertence ao usuário logado. Retorna o veículo (com a quilometragem) ou null
@@ -10,6 +14,8 @@ async function veiculoPertenceAoUsuario(veiculoId, usuarioId) {
 }
 
 // Alerta crítico = situação já estourou (pneu no fim da vida útil, seguro/documento vencido)
+// A checagem é feita pelo texto do título, então os títulos montados em gerarAlertasDoVeiculo
+// precisam continuar usando "precisa ser trocado" e "vencido" para este teste funcionar.
 function ehCritico(titulo) {
   return titulo.includes('precisa ser trocado') || titulo.includes('vencido');
 }
@@ -24,17 +30,21 @@ async function salvarAlerta(veiculoId, tipoAlerta, origemTipo, origemId, titulo,
      ORDER BY id DESC LIMIT 1`,
     [veiculoId, origemTipo, origemId]
   );
-  const ultimo = existentes[0];
+  const ultimo = existentes[0]; // alerta mais recente desta origem (ou undefined se nunca houve)
 
+  // Já existe um alerta pendente: só atualiza o texto (ex: "vence em 12 dias" -> "vence em 11 dias")
   if (ultimo && ultimo.status === 'Pendente') {
     await pool.query('UPDATE alertas SET titulo = ?, descricao = ? WHERE id = ?', [titulo, descricao, ultimo.id]);
     return;
   }
 
+  // O último alerta foi resolvido/ignorado: não cria outro, a não ser que a situação
+  // tenha piorado agora (o novo título é crítico e o antigo não era)
   if (ultimo && !(ehCritico(titulo) && !ehCritico(ultimo.titulo))) {
     return;
   }
 
+  // Sem alerta anterior (ou situação piorou): cria um novo, com data de referência = hoje se não vier uma
   await pool.query(
     `INSERT INTO alertas (veiculo_id, tipo_alerta, titulo, descricao, data_referencia, origem_tipo, origem_id)
      VALUES (?, ?, ?, ?, COALESCE(?, CURDATE()), ?, ?)`,
@@ -72,6 +82,7 @@ async function gerarAlertasDoVeiculo(veiculoId, quilometragemAtual) {
   );
 
   for (const seguro of seguros) {
+    // Zera as horas das duas datas para contar dias inteiros (negativo = já venceu)
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     const vencimento = new Date(seguro.data_vencimento);
@@ -94,6 +105,7 @@ async function gerarAlertasDoVeiculo(veiculoId, quilometragemAtual) {
   );
 
   for (const doc of documentos) {
+    // Mesmo cálculo de dias restantes usado nos seguros
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     const vencimento = new Date(doc.data_vencimento);
@@ -124,6 +136,7 @@ async function listar(req, res) {
 
     await gerarAlertasDoVeiculo(veiculoId, veiculo.quilometragem_atual);
 
+    // Monta o SQL aos poucos: o filtro de status só entra se vier na query string
     let sql = 'SELECT * FROM alertas WHERE veiculo_id = ?';
     const params = [veiculoId];
 
@@ -158,6 +171,7 @@ async function atualizarStatus(req, res) {
       return res.status(400).json({ erro: 'Status inválido.' });
     }
 
+    // O alerta precisa ser deste veículo (impede alterar alerta de outro veículo pelo id)
     const [alertas] = await pool.query('SELECT id FROM alertas WHERE id = ? AND veiculo_id = ?', [id, veiculoId]);
     if (alertas.length === 0) {
       return res.status(404).json({ erro: 'Alerta não encontrado.' });
@@ -172,4 +186,5 @@ async function atualizarStatus(req, res) {
   }
 }
 
+// gerarAlertasDoVeiculo também é exportada para o dashboardController usar
 module.exports = { listar, atualizarStatus, gerarAlertasDoVeiculo };

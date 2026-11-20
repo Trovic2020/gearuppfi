@@ -1,3 +1,6 @@
+// Controller do DASHBOARD do veículo (rota GET /api/veiculos/:veiculoId/dashboard).
+// Só leitura: junta numa resposta os indicadores e os dados que o frontend usa para
+// desenhar os gráficos (js/dashboard.js).
 const pool = require('../config/database');
 const { gerarAlertasDoVeiculo } = require('./alertController');
 
@@ -52,7 +55,9 @@ async function resumo(req, res) {
       [veiculoId]
     );
 
-    // Consumo médio geral (mesma lógica da Parte 6)
+    // Consumo médio geral (mesma lógica de fuelController.estatisticas):
+    // km entre o primeiro e o último abastecimento ÷ litros abastecidos depois do primeiro.
+    // O primeiro abastecimento só marca o ponto de partida do hodômetro.
     const [abastecimentos] = await pool.query(
       'SELECT * FROM abastecimentos WHERE veiculo_id = ? ORDER BY quilometragem ASC',
       [veiculoId]
@@ -68,12 +73,14 @@ async function resumo(req, res) {
     }
 
     // --- Dados para gráficos ---
+    // Gastos do ano atual somados por categoria (gráfico de pizza)
     const [gastosPorCategoria] = await pool.query(
       `SELECT categoria, SUM(valor) AS total FROM gastos 
        WHERE veiculo_id = ? AND YEAR(data_gasto) = ? GROUP BY categoria ORDER BY total DESC`,
       [veiculoId, anoAtual]
     );
 
+    // Total por mês ("AAAA-MM") nos últimos 12 meses (gráfico de barras); meses sem gasto não aparecem
     const [gastosMensais] = await pool.query(
       `SELECT DATE_FORMAT(data_gasto, '%Y-%m') AS mes, SUM(valor) AS total
        FROM gastos WHERE veiculo_id = ? AND data_gasto >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
@@ -82,6 +89,7 @@ async function resumo(req, res) {
     );
 
     // Os 12 abastecimentos mais recentes, em ordem cronológica para o gráfico
+    // (a subconsulta pega os 12 últimos; a consulta de fora reordena do mais antigo ao mais novo)
     const [consumoAbastecimentos] = await pool.query(
       `SELECT * FROM (
          SELECT data_abastecimento, litros, valor_total, quilometragem
@@ -91,6 +99,7 @@ async function resumo(req, res) {
       [veiculoId]
     );
 
+    // As 10 manutenções mais recentes (lista do histórico)
     const [historicoManutencao] = await pool.query(
       `SELECT tipo_servico, data_servico, quilometragem, valor 
        FROM manutencoes WHERE veiculo_id = ? ORDER BY data_servico DESC LIMIT 10`,
@@ -107,6 +116,7 @@ async function resumo(req, res) {
         tipo_combustivel: veiculo.tipo_combustivel,
         foto_url: veiculo.foto_url
       },
+      // SUM() volta do MySQL como texto (DECIMAL), por isso o parseFloat
       indicadores: {
         gasto_mes: parseFloat(gastoMes[0].total),
         gasto_ano: parseFloat(gastoAno[0].total),

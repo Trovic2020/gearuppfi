@@ -1,3 +1,6 @@
+// Controller de ABASTECIMENTOS do veículo (rotas em /api/veiculos/:veiculoId/abastecimentos).
+// Cada abastecimento gera uma linha em gastos (categoria 'Combustível', origem_tipo = 'abastecimento');
+// editar ou excluir o abastecimento atualiza ou remove esse gasto junto.
 const pool = require('../config/database');
 
 // Confere se o veículo pertence ao usuário logado (true/false)
@@ -26,7 +29,9 @@ async function listar(req, res) {
       [veiculoId]
     );
 
-    // Calcula o consumo médio de cada abastecimento em relação ao anterior
+    // Calcula o consumo médio de cada abastecimento em relação ao anterior:
+    // km rodados desde o abastecimento anterior ÷ litros colocados neste.
+    // O primeiro não tem anterior, então fica sem consumo (null)
     const comConsumo = abastecimentos.map((atual, index) => {
       if (index === 0) {
         return { ...atual, consumo_medio: null };
@@ -61,20 +66,22 @@ async function cadastrar(req, res) {
       return res.status(400).json({ erro: 'Data, tipo de combustível, litros, valor total e quilometragem são obrigatórios.' });
     }
 
+    // tanque_cheio é opcional no body; se não vier, considera tanque cheio (true)
     const [resultado] = await pool.query(
       `INSERT INTO abastecimentos (veiculo_id, data_abastecimento, posto, tipo_combustivel, litros, valor_total, quilometragem, tanque_cheio)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [veiculoId, data_abastecimento, posto || null, tipo_combustivel, litros, valor_total, quilometragem, tanque_cheio !== undefined ? tanque_cheio : true]
     );
 
-    // Lança no controle financeiro
+    // Lança no controle financeiro, ligado a este abastecimento por origem_id
     await pool.query(
       `INSERT INTO gastos (veiculo_id, categoria, descricao, valor, data_gasto, origem_tipo, origem_id)
        VALUES (?, 'Combustível', ?, ?, ?, 'abastecimento', ?)`,
       [veiculoId, `Abastecimento - ${tipo_combustivel}`, valor_total, data_abastecimento, resultado.insertId]
     );
 
-    // Atualiza quilometragem do veículo, se maior
+    // Atualiza quilometragem do veículo, se maior (o WHERE impede que um registro antigo
+    // lançado agora faça o hodômetro do veículo voltar)
     await pool.query(
       'UPDATE veiculos SET quilometragem_atual = ? WHERE id = ? AND quilometragem_atual < ?',
       [quilometragem, veiculoId, quilometragem]
@@ -120,6 +127,7 @@ async function editar(req, res) {
       [data_abastecimento, posto || null, tipo_combustivel, litros, valor_total, quilometragem, tanque_cheio !== undefined ? tanque_cheio : true, id, veiculoId]
     );
 
+    // Mantém o gasto vinculado igual ao abastecimento editado
     await pool.query(
       `UPDATE gastos SET descricao = ?, valor = ?, data_gasto = ? WHERE origem_tipo = 'abastecimento' AND origem_id = ?`,
       [`Abastecimento - ${tipo_combustivel}`, valor_total, data_abastecimento, id]
@@ -151,6 +159,7 @@ async function excluir(req, res) {
       return res.status(404).json({ erro: 'Abastecimento não encontrado.' });
     }
 
+    // Remove primeiro o gasto vinculado e depois o abastecimento
     await pool.query(`DELETE FROM gastos WHERE origem_tipo = 'abastecimento' AND origem_id = ?`, [id]);
     await pool.query('DELETE FROM abastecimentos WHERE id = ? AND veiculo_id = ?', [id, veiculoId]);
 
@@ -177,6 +186,8 @@ async function estatisticas(req, res) {
       [veiculoId]
     );
 
+    // Com menos de 2 abastecimentos não há km rodados para calcular consumo;
+    // devolve só o preço do litro (se houver 1 registro) e os gastos zerados
     if (abastecimentos.length < 2) {
       return res.json({
         consumo_medio_geral: null,
@@ -201,7 +212,7 @@ async function estatisticas(req, res) {
     const litrosTotalGeral = abastecimentos.reduce((soma, a) => soma + parseFloat(a.litros), 0);
     const precoMedioLitro = (valorTotalGasto / litrosTotalGeral).toFixed(2);
 
-    // Gasto do mês atual
+    // Gasto com combustível no mês e no ano atuais (somado direto na tabela abastecimentos)
     const hoje = new Date();
     const mesAtual = hoje.getMonth() + 1;
     const anoAtual = hoje.getFullYear();

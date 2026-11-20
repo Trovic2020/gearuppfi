@@ -1,3 +1,6 @@
+// Configuração do multer para o upload de DOCUMENTOS do veículo (PDF, JPG ou PNG, até 10 MB).
+// Usado em routes/documentRoutes.js como upload.single('arquivo'): o multer grava o arquivo
+// no disco e preenche req.file antes de o controller rodar.
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -9,6 +12,7 @@ if (!fs.existsSync(pastaDestino)) {
   fs.mkdirSync(pastaDestino, { recursive: true });
 }
 
+// diskStorage: salva o arquivo em disco (cb = callback do multer: cb(erro, valor))
 const storage = multer.diskStorage({
   // Pasta onde o arquivo enviado será salvo
   destination: (req, file, cb) => {
@@ -24,7 +28,7 @@ const storage = multer.diskStorage({
   }
 });
 
-// Só aceita PDF, JPG e PNG
+// Só aceita PDF, JPG e PNG (conferido pelo tipo MIME informado no envio)
 const filtroArquivo = (req, file, cb) => {
   const tiposPermitidos = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
   if (tiposPermitidos.includes(file.mimetype)) {

@@ -1,3 +1,5 @@
+// Rotas de seguros de um veículo, montadas em /api/veiculos/:veiculoId/seguros (ver vehicleRoutes.js).
+// mergeParams: true deixa este router ler o :veiculoId definido no router pai. A lógica fica em controllers/insuranceController.js.
 const express = require('express');
 const router = express.Router({ mergeParams: true });
 const insuranceController = require('../controllers/insuranceController');

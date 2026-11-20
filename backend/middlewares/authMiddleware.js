@@ -10,7 +10,7 @@ function authMiddleware(req, res, next) {
     return res.status(401).json({ erro: 'Token não fornecido. Faça login novamente.' });
   }
 
-  // Formato esperado: "Bearer <token>"
+  // Formato esperado: "Bearer <token>" (é assim que o frontend envia, em js/api.js)
   const partes = authHeader.split(' ');
   if (partes.length !== 2 || partes[0] !== 'Bearer') {
     return res.status(401).json({ erro: 'Token mal formatado.' });
@@ -18,6 +18,7 @@ function authMiddleware(req, res, next) {
 
   const token = partes[1];
 
+  // Confere a assinatura (JWT_SECRET) e a validade. "decoded" é o conteúdo do token: { id, iat, exp }
   jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
     if (err) {
       return res.status(401).json({ erro: 'Token inválido ou expirado. Faça login novamente.' });
@@ -25,7 +26,7 @@ function authMiddleware(req, res, next) {
 
     // Guarda o id do usuário na requisição, para usar nos controllers
     req.usuarioId = decoded.id;
-    next();
+    next(); // segue para o próximo middleware ou para o controller da rota
   });
 }
 

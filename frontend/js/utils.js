@@ -1,3 +1,7 @@
+// Funções utilitárias globais, usadas por todas as telas: formatação, mensagens,
+// proteção de página (login) e o veículo selecionado, tudo guardado no localStorage.
+// Carregado depois de api.js e antes do script da tela.
+
 // ===== FORMATAÇÃO =====
 // Formata um número como moeda brasileira: 1234.5 vira "R$ 1.234,50"
 function formatarMoeda(valor) {
@@ -5,6 +9,7 @@ function formatarMoeda(valor) {
 }
 
 // Formata uma data no padrão brasileiro (dd/mm/aaaa). Sem data, mostra "-"
+// timeZone 'UTC' evita que "2026-05-10" apareça como 09/05 no fuso do Brasil
 function formatarData(dataString) {
   if (!dataString) return '-';
   const data = new Date(dataString);
@@ -14,6 +19,7 @@ function formatarData(dataString) {
 // Prepara uma data vinda do banco para preencher um campo de data do formulário
 function formatarDataParaInput(dataString) {
   // Converte data do banco (ISO) para o formato aceito pelo <input type="date">
+  // Ex: "2026-05-10T03:00:00.000Z" vira "2026-05-10"
   if (!dataString) return '';
   return dataString.split('T')[0];
 }
@@ -30,7 +36,7 @@ function mostrarMensagem(elementoId, texto, tipo = 'erro') {
   if (!elemento) return;
 
   elemento.textContent = texto;
-  elemento.className = `mensagem mensagem-${tipo}`;
+  elemento.className = `mensagem mensagem-${tipo}`; // classes .mensagem-erro / .mensagem-sucesso do base.css
   elemento.classList.remove('oculto');
 
   // Some sozinho depois de alguns segundos, se for sucesso
@@ -47,6 +53,7 @@ function esconderMensagem(elementoId) {
 
 // ===== PROTEÇÃO DE PÁGINA (redireciona se não estiver logado) =====
 // Chamada no topo das páginas protegidas: sem token salvo, manda para o login
+// (só checa se existe token; se ele estiver expirado, o apiRequest trata o 401 na primeira chamada)
 function exigirLogin() {
   const token = localStorage.getItem('gearup_token');
   if (!token) {
@@ -69,7 +76,7 @@ function logout() {
 }
 
 // ===== VEÍCULO SELECIONADO (o usuário escolhe um veículo e navega pelas telas dele) =====
-// Guarda o veículo escolhido na tela de veículos
+// Guarda o veículo escolhido na tela de veículos (o objeto inteiro, como veio da API)
 function salvarVeiculoSelecionado(veiculo) {
   localStorage.setItem('gearup_veiculo_selecionado', JSON.stringify(veiculo));
 }
