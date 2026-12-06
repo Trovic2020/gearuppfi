@@ -31,6 +31,28 @@ app.use('/api/veiculos', require('./routes/vehicleRoutes'));
 // /api/oficinas: oficinas do usuário (não ficam presas a um veículo)
 app.use('/api/oficinas', require('./routes/workshopRoutes'));
 
+// Tratamento de erros que escapam das rotas (hoje, os do multer nos uploads).
+// Sem isto o Express responde uma página HTML de erro 500 e o frontend mostra só a mensagem genérica.
+const multer = require('multer');
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    const erro = err.code === 'LIMIT_FILE_SIZE'
+      ? 'Arquivo muito grande. Envie um arquivo menor.'
+      : 'Erro no envio do arquivo.';
+    return res.status(400).json({ erro });
+  }
+  // Tipo de arquivo recusado pelo fileFilter de config/upload.js ou config/uploadFoto.js
+  if (err.message && err.message.startsWith('Tipo de arquivo não permitido')) {
+    return res.status(400).json({ erro: err.message });
+  }
+  // Erros do próprio Express com status de cliente (ex: JSON malformado no corpo = 400)
+  if (err.status && err.status < 500) {
+    return res.status(err.status).json({ erro: 'Requisição inválida.' });
+  }
+  console.error(err);
+  return res.status(500).json({ erro: 'Erro interno no servidor.' });
+});
+
 const PORT = process.env.PORT || 3000;
 // Inicia o servidor HTTP na porta configurada
 app.listen(PORT, () => {
