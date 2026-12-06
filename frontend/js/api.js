@@ -40,6 +40,7 @@ async function apiRequest(endpoint, metodo = 'GET', dados = null, comArquivo = f
   if (resposta.status === 401) {
     localStorage.removeItem('gearup_token');
     localStorage.removeItem('gearup_usuario');
+    localStorage.removeItem('gearup_veiculo_selecionado');
     if (!window.location.pathname.includes('login.html') && window.location.pathname !== '/') {
       window.location.href = 'login.html';
     }
