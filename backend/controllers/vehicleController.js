@@ -112,6 +112,16 @@ async function editar(req, res) {
       return res.status(400).json({ erro: 'Marca, modelo, placa e tipo de combustível são obrigatórios.' });
     }
 
+    // A placa não pode repetir a de outro veículo do usuário (ativo ou excluído): o banco tem
+    // UNIQUE (usuario_id, placa) e, sem esta checagem, o UPDATE falharia com erro 500
+    const [mesmaPlaca] = await pool.query(
+      'SELECT id FROM veiculos WHERE usuario_id = ? AND placa = ? AND id <> ?',
+      [req.usuarioId, placa, id]
+    );
+    if (mesmaPlaca.length > 0) {
+      return res.status(409).json({ erro: 'Já existe outro veículo seu (ativo ou excluído) com essa placa.' });
+    }
+
     // Campos que não vieram na requisição mantêm o valor atual (a foto tem rota própria e nunca muda aqui)
     // manter(campo): não veio no body -> valor atual do banco; veio vazio -> null; veio preenchido -> valor novo
     const atual = veiculos[0];
