@@ -39,8 +39,8 @@ async function carregarLista() {
     // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     corpo.innerHTML = pneus.map(p => `
       <tr>
-        <td>${p.marca}${p.modelo ? ' ' + p.modelo : ''}</td>
-        <td>${p.posicao}</td>
+        <td>${escaparHtml(p.marca)}${p.modelo ? ' ' + escaparHtml(p.modelo) : ''}</td>
+        <td>${escaparHtml(p.posicao)}</td>
         <td>${formatarData(p.data_instalacao)}</td>
         <td>${p.percentual_usado}% (${formatarKm(p.km_restante)} restantes)</td>
         <td><span class="badge ${classeBadgeStatus(p.status)}">${p.status}</span></td>

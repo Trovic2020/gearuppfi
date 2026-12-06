@@ -39,8 +39,8 @@ async function carregarLista() {
     // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     corpo.innerHTML = seguros.map(s => `
       <tr>
-        <td>${s.seguradora}</td>
-        <td>${s.numero_apolice || '-'}</td>
+        <td>${escaparHtml(s.seguradora)}</td>
+        <td>${escaparHtml(s.numero_apolice) || '-'}</td>
         <td>${formatarData(s.data_contratacao)}</td>
         <td>${formatarData(s.data_vencimento)}</td>
         <td>${formatarMoeda(s.valor)}</td>

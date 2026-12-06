@@ -49,8 +49,8 @@ async function carregarLista() {
         <div class="card-alerta ${a.status === 'Pendente' ? classeUrgencia : ''}">
           <div class="card-alerta-icone">${ICONES_TIPO[a.tipo_alerta] || '🔔'}</div>
           <div class="card-alerta-conteudo">
-            <div class="card-alerta-titulo">${a.titulo}</div>
-            <div class="card-alerta-descricao">${a.descricao || ''}</div>
+            <div class="card-alerta-titulo">${escaparHtml(a.titulo)}</div>
+            <div class="card-alerta-descricao">${escaparHtml(a.descricao)}</div>
           </div>
           ${a.status === 'Pendente' ? `
             <div class="card-alerta-acoes">

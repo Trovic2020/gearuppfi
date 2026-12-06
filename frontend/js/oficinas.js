@@ -30,10 +30,10 @@ async function carregarLista() {
     // Os botões chamam funções pelo onclick do HTML, por isso essas funções precisam ser globais
     corpo.innerHTML = oficinas.map(o => `
       <tr>
-        <td>${o.nome}</td>
-        <td>${o.telefone || '-'}</td>
-        <td>${o.cidade || '-'}</td>
-        <td>${o.endereco || '-'}</td>
+        <td>${escaparHtml(o.nome)}</td>
+        <td>${escaparHtml(o.telefone) || '-'}</td>
+        <td>${escaparHtml(o.cidade) || '-'}</td>
+        <td>${escaparHtml(o.endereco) || '-'}</td>
         <td>
           <div class="tabela-acoes">
             <button class="btn-icone" onclick="editarItem(${o.id})">Editar</button>

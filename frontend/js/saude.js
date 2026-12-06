@@ -59,7 +59,7 @@ async function carregarSaude() {
         <div class="barra-progresso-fundo">
           <div class="barra-progresso-preenchida" style="width: ${(c.pontos / c.max) * 100}%; background-color: ${c.pontos === c.max ? '#16A34A' : '#DC2626'};"></div>
         </div>
-        <div class="card-criterio-detalhe">${c.detalhe}</div>
+        <div class="card-criterio-detalhe">${escaparHtml(c.detalhe)}</div>
       </div>
     `).join('');
 

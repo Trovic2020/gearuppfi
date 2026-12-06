@@ -101,7 +101,7 @@ function renderizarGraficoPizza(categorias) {
         ${categorias.map(c => `
           <div class="legenda-item">
             <span class="legenda-cor" style="background-color: ${CORES_CATEGORIA[c.categoria] || '#94A3B8'};"></span>
-            ${c.categoria}
+            ${escaparHtml(c.categoria)}
             <span class="valor-legenda">${formatarMoeda(c.total)}</span>
           </div>
         `).join('')}
@@ -156,7 +156,7 @@ function renderizarListaManutencao(manutencoes) {
       ${manutencoes.map(m => `
         <div class="item-lista">
           <div>
-            <div class="item-lista-titulo">${m.tipo_servico}</div>
+            <div class="item-lista-titulo">${escaparHtml(m.tipo_servico)}</div>
             <div class="item-lista-sub">${formatarData(m.data_servico)} • ${formatarKm(m.quilometragem)}</div>
           </div>
           <div class="item-lista-valor">${formatarMoeda(m.valor)}</div>

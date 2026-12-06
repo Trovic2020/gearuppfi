@@ -29,6 +29,19 @@ function formatarKm(km) {
   return new Intl.NumberFormat('pt-BR').format(km) + ' km';
 }
 
+// Escapa um texto para ser inserido com segurança dentro de HTML montado com innerHTML.
+// Use em todo texto que veio da API/do usuário: "Oficina <Centro>" aparece como digitado
+// em vez de virar uma tag. Valores vazios (null/undefined) viram ''.
+function escaparHtml(texto) {
+  if (texto === null || texto === undefined) return '';
+  return String(texto)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // ===== EXIBIÇÃO DE MENSAGENS =====
 // Mostra uma mensagem de erro ou sucesso no elemento indicado. As de sucesso somem após 4 segundos
 function mostrarMensagem(elementoId, texto, tipo = 'erro') {
@@ -72,6 +85,7 @@ function usuarioLogado() {
 function logout() {
   localStorage.removeItem('gearup_token');
   localStorage.removeItem('gearup_usuario');
+  localStorage.removeItem('gearup_veiculo_selecionado'); // não deixa o veículo desta conta para o próximo login
   window.location.href = 'index.html';
 }
 

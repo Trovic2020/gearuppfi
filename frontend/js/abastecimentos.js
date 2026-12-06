@@ -63,7 +63,7 @@ async function carregarLista() {
     corpo.innerHTML = abastecimentos.map(a => `
       <tr>
         <td>${formatarData(a.data_abastecimento)}</td>
-        <td>${a.posto || '-'}</td>
+        <td>${escaparHtml(a.posto) || '-'}</td>
         <td>${parseFloat(a.litros).toFixed(2)} L</td>
         <td>${formatarMoeda(a.valor_total)}</td>
         <td>${formatarKm(a.quilometragem)}</td>

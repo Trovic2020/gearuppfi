@@ -51,9 +51,9 @@ async function carregarLista() {
     corpo.innerHTML = manutencoes.map(m => `
       <tr>
         <td>${formatarData(m.data_servico)}</td>
-        <td>${m.tipo_servico}</td>
+        <td>${escaparHtml(m.tipo_servico)}</td>
         <td>${formatarKm(m.quilometragem)}</td>
-        <td>${m.oficina_nome || '-'}</td>
+        <td>${escaparHtml(m.oficina_nome) || '-'}</td>
         <td>${formatarMoeda(m.valor)}</td>
         <td>
           <div class="tabela-acoes">

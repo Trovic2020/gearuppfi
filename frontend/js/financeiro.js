@@ -77,7 +77,7 @@ function renderizarGraficoPizza(categorias) {
         ${categorias.map(c => `
           <div class="legenda-item">
             <span class="legenda-cor" style="background-color: ${CORES_CATEGORIA[c.categoria] || '#94A3B8'};"></span>
-            ${c.categoria} (${c.quantidade})
+            ${escaparHtml(c.categoria)} (${c.quantidade})
             <span class="valor-legenda">${formatarMoeda(c.total)}</span>
           </div>
         `).join('')}
@@ -137,8 +137,8 @@ async function carregarLista() {
     corpo.innerHTML = gastos.map(g => `
       <tr>
         <td>${formatarData(g.data_gasto)}</td>
-        <td>${g.categoria}</td>
-        <td>${g.descricao || '-'}</td>
+        <td>${escaparHtml(g.categoria)}</td>
+        <td>${escaparHtml(g.descricao) || '-'}</td>
         <td>${ORIGEM_LABEL[g.origem_tipo] || g.origem_tipo}</td>
         <td>${formatarMoeda(g.valor)}</td>
         <td>

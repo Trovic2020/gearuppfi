@@ -20,8 +20,8 @@ function renderizarMenuLateral(paginaAtiva) {
 
   const html = `
     <div class="menu-lateral-veiculo">
-      <h4>${veiculo.marca} ${veiculo.modelo}</h4>
-      <p>${veiculo.placa}</p>
+      <h4>${escaparHtml(veiculo.marca)} ${escaparHtml(veiculo.modelo)}</h4>
+      <p>${escaparHtml(veiculo.placa)}</p>
       <a href="veiculos.html">← Trocar veículo</a>
     </div>
     <nav>

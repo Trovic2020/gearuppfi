@@ -48,8 +48,8 @@ async function carregarLista() {
         <div class="card-documento-topo">
           <div class="card-documento-icone">${ICONES_TIPO[d.tipo_documento] || '📄'}</div>
           <div style="overflow: hidden;">
-            <div class="card-documento-tipo">${d.tipo_documento}</div>
-            <div class="card-documento-nome" title="${d.nome_arquivo}">${d.nome_arquivo}</div>
+            <div class="card-documento-tipo">${escaparHtml(d.tipo_documento)}</div>
+            <div class="card-documento-nome" title="${escaparHtml(d.nome_arquivo)}">${escaparHtml(d.nome_arquivo)}</div>
           </div>
         </div>
         <div class="card-documento-venc">

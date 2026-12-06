@@ -47,14 +47,14 @@ async function carregarVeiculos() {
         </div>
         <div class="card-veiculo-foto">
           ${v.foto_url
-            ? `<img src="${BASE_URL_ARQUIVOS}${v.foto_url}" alt="${v.modelo}">`
+            ? `<img src="${BASE_URL_ARQUIVOS}${v.foto_url}" alt="${escaparHtml(v.modelo)}">`
             : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 17h14M6 17l1.5-5.5A2 2 0 0 1 9.4 10h5.2a2 2 0 0 1 1.9 1.5L18 17M7 17v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3M18 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="17" r="1.4"/><circle cx="16" cy="17" r="1.4"/></svg>`
           }
         </div>
         <div class="card-veiculo-info">
-          <h3>${v.marca} ${v.modelo}</h3>
+          <h3>${escaparHtml(v.marca)} ${escaparHtml(v.modelo)}</h3>
           <p>${formatarKm(v.quilometragem_atual)} · ${v.tipo_combustivel}</p>
-          <span class="card-veiculo-placa">${v.placa}</span>
+          <span class="card-veiculo-placa">${escaparHtml(v.placa)}</span>
         </div>
       </div>
     `).join('');
