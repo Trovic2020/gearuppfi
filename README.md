@@ -49,7 +49,8 @@ gearuppfi/
     │   ├── api.js               # camada única de comunicação com o backend
     │   ├── utils.js             # funções auxiliares (formatação, sessão, etc)
     │   └── ...                  # um arquivo de lógica por tela
-    ├── index.html                # login
+    ├── index.html                # página inicial pública
+    ├── login.html
     ├── cadastro.html
     ├── veiculos.html             # tela "hub" após o login
     ├── dashboard.html
