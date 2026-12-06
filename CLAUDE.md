@@ -21,7 +21,7 @@ Não há testes, linter nem etapa de build. `GET /api/health` serve como verific
 
 O backend precisa de um `backend/.env` (não versionado): `PORT`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (`gearup`), `JWT_SECRET` e, opcionalmente, `FRONTEND_URL` (origem do CORS; o padrão é `*`).
 
-O schema do MySQL **não está no repositório**. O banco `gearup` tem 10 tabelas: `usuarios`, `veiculos`, `manutencoes`, `abastecimentos`, `pneus`, `seguros`, `documentos`, `oficinas`, `gastos`, `alertas`. Deduza as colunas a partir do SQL dos controllers.
+O schema do MySQL está em `backend/database/schema.sql` (cria o banco `gearup`, sem dados, e pode ser rodado mais de uma vez: `mysql -u root -p < backend/database/schema.sql`). São 10 tabelas: `usuarios`, `veiculos`, `manutencoes`, `abastecimentos`, `pneus`, `seguros`, `documentos`, `oficinas`, `gastos`, `alertas`. Ao mudar colunas, atualize o `schema.sql` junto com o SQL dos controllers.
 
 Frontend (`frontend/`): HTML/CSS/JS puro, sem npm e sem bundler. Sirva a pasta como arquivos estáticos (o README usa o Live Server do VS Code). `frontend/js/api.js` tem fixo `API_URL = 'http://localhost:3000/api'`.
 
