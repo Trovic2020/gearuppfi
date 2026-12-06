@@ -1,3 +1,11 @@
+// ===================== CONTROLLER =====================
+// O controller é responsável pela lógica de cada rota.
+// Ele recebe a requisição (req), busca ou salva os dados
+// no banco de dados e devolve a resposta (res) para o usuário.
+// As rotas apenas dizem QUAL controller chamar;
+// o controller diz O QUE fazer.
+// ======================================================
+
 // Controller de ALERTAS do veículo (rotas em /api/veiculos/:veiculoId/alertas).
 // Os alertas não são criados quando um pneu, seguro ou documento é gravado: eles são
 // gerados sob demanda por gerarAlertasDoVeiculo, que roda ao listar os alertas e ao

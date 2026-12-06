@@ -1,3 +1,9 @@
+// ===================== DATABASE =====================
+// Configura a conexão com o banco de dados MySQL.
+// Os controllers importam esta conexão sempre que
+// precisam buscar, salvar, editar ou excluir dados.
+// ====================================================
+
 // Conexão com o MySQL, compartilhada por todos os controllers.
 // Usa a versão com Promises do mysql2, então as consultas são feitas com await:
 //   const [linhas] = await pool.query('SELECT ... WHERE id = ?', [id]);

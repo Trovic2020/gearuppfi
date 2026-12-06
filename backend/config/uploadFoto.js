@@ -1,3 +1,9 @@
+// ===================== UPLOAD DE FOTO =====================
+// Configuração específica para o envio de fotos (imagens).
+// Além de definir a pasta e o nome do arquivo, aceita
+// apenas imagens (ex.: jpg, png) e limita o tamanho do arquivo.
+// ==========================================================
+
 // Configuração do multer para a FOTO do veículo (JPG, PNG ou WEBP, até 5 MB).
 // Usado em routes/vehicleRoutes.js como uploadFoto.single('foto'). Mesmo esquema do
 // config/upload.js, só que salvando em uploads/veiculos.

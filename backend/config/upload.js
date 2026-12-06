@@ -1,3 +1,9 @@
+// ===================== UPLOAD =====================
+// Configura o envio de arquivos para o servidor usando o Multer.
+// Define em qual pasta os arquivos serão salvos e
+// qual nome cada arquivo vai receber (para não repetir nomes).
+// ==================================================
+
 // Configuração do multer para o upload de DOCUMENTOS do veículo (PDF, JPG ou PNG, até 10 MB).
 // Usado em routes/documentRoutes.js como upload.single('arquivo'): o multer grava o arquivo
 // no disco e preenche req.file antes de o controller rodar.

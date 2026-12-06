@@ -1,3 +1,10 @@
+// ===================== MIDDLEWARES =====================
+// Middleware é uma função que fica entre a requisição e a resposta.
+// Toda requisição passa por eles antes de chegar na rota final.
+// Eles podem verificar, modificar ou bloquear a requisição.
+// Para seguir para o próximo passo, o middleware chama next().
+// ======================================================
+
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
